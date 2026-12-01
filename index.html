@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chibuya Pay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#000;--card:#141414;--line:#2a2a2a;--tx:#f5f1ec;--mut:#9a948c;--or:#ff7a00;--or2:#ffa040;--ok:#4cd07d;--err:#ff6b5e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000}}
+*{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'Bricolage Grotesque',system-ui,sans-serif}
+body{min-height:100vh;max-width:520px;margin:0 auto;padding:0 16px 90px}
+h1,h2,h3{margin:0;font-weight:800}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 0}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brand b{font-size:22px;letter-spacing:-.5px}.brand b i{font-style:normal;color:var(--or)}
+.note{color:var(--mut);font-size:13px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0b0b0b;color:var(--tx)}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--or);color:#000;font-weight:800;font-size:16px;margin-top:16px}
+.btn:disabled{background:#3a2a18;color:#7a6a58;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.balance{font-size:44px;font-weight:800;color:var(--or);letter-spacing:-1.5px;line-height:1}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.bar{height:8px;background:#222;border-radius:8px;overflow:hidden;margin-top:10px}.bar>div{height:100%;background:var(--or);width:0;transition:width .3s}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0a0a0a;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;padding:16px 4px;background:none;border:0;color:var(--mut);font-weight:600;border-top:3px solid transparent}
+nav button[aria-selected=true]{color:var(--or);border-top-color:var(--or)}
+.ad{aspect-ratio:16/9;border:1px dashed #5a4025;border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:14px;padding:12px}
+.pay{display:flex;gap:10px}.pay label{flex:1;margin:0;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+.pay input{display:none}.pay img{width:44px;height:44px;border-radius:10px;display:block;margin:0 auto 6px}
+.pay input:checked+div{outline:2px solid var(--or);outline-offset:6px;border-radius:12px}
+.msg{font-size:14px;margin-top:10px;min-height:20px}.err{color:var(--err)}.ok{color:var(--ok)}
+.hide{display:none}
+details{border-top:1px solid var(--line);padding:12px 0;font-size:14px}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:600}details p{color:var(--mut);margin:8px 0 0;line-height:1.5}
+.eye{background:none;border:0;color:var(--or2);font-size:13px;padding:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="brand"><img alt="" src="data:image/jpeg;base64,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"><b>Chibuya <i>Pay</i></b></div>
+
+<!-- AUTH -->
+<section id="auth">
+  <div class="card">
+    <h2 id="authTitle">Créer un compte</h2>
+    <p class="note">Gagnez un peu d’argent de poche en regardant des publicités. Ce n’est ni un salaire ni un moyen de s’enrichir.</p>
+    <button class="btn ghost" id="google" type="button">Continuer avec Google (bientôt)</button>
+    <div id="signupFields">
+      <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email">
+      <label for="wa">Numéro WhatsApp (obligatoire)</label><input id="wa" type="tel" placeholder="+241 …" autocomplete="tel">
+    </div>
+    <label for="pseudo">Pseudo</label><input id="pseudo" autocomplete="username">
+    <label for="pwd">Mot de passe</label><input id="pwd" type="password" autocomplete="current-password">
+    <button class="eye" id="eye" type="button">Afficher le mot de passe</button>
+    <button class="btn" id="authBtn" type="button">Créer mon compte</button>
+    <div class="msg err" id="authMsg" role="alert"></div>
+    <button class="btn ghost" id="switch" type="button">J’ai déjà un compte</button>
+  </div>
+</section>
+
+<!-- APP -->
+<main id="app" class="hide">
+  <section id="t-dash">
+    <div class="card">
+      <div class="note">Solde disponible</div>
+      <div class="balance" id="bal">0 F</div>
+      <div class="note" id="hello"></div>
+    </div>
+    <div class="card">
+      <div class="row"><span>Ma cote</span><b id="cote">1×</b></div>
+      <div class="row"><span>Pubs regardées aujourd’hui</span><b id="today">0</b></div>
+      <div class="row"><span>Jours d’affilée</span><b id="streak">0</b></div>
+      <div class="row"><span>Total gagné depuis l’inscription</span><b id="total">0 F</b></div>
+      <div class="note" style="margin-top:10px">La cote monte de 0,5× tous les 5 jours d’affilée, jusqu’à 3×. On ne l’achète pas.</div>
+      <div class="bar"><div id="streakBar"></div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:6px">Comment ça marche</h3>
+      <details><summary>D’où vient l’argent ?</summary><p>Des revenus publicitaires générés par les pubs que vous regardez. Le gain par pub est volontairement petit.</p></details>
+      <details><summary>Comment monter ma cote ?</summary><p>En regardant au moins une pub chaque jour. Tous les 5 jours d’affilée, la cote gagne 0,5×, jusqu’à 3×. Si vous sautez un jour, la série repart de zéro.</p></details>
+      <details><summary>Combien de temps pour un retrait ?</summary><p>Votre demande part sur WhatsApp et est traitée à la main. Vérifiez toujours le montant et le numéro avant d’envoyer.</p></details>
+      <details><summary>Puis-je en vivre ?</summary><p>Non. Chibuya Pay donne de l’argent de poche, pas un salaire. Ne payez jamais personne pour « débloquer » des gains.</p></details>
+    </div>
+    <button class="btn ghost" id="logout" type="button">Se déconnecter</button>
+  </section>
+
+  <section id="t-market" class="hide">
+    <div class="card">
+      <h3>Regarder une pub</h3>
+      <p class="note" id="rate"></p>
+      <div class="note" id="dayLeft" style="margin-bottom:8px"></div>
+      <div class="ad" id="ad">Espace publicitaire<br>(branchez ici votre régie)</div>
+      <div class="bar"><div id="prog"></div></div>
+      <button class="btn" id="watch" type="button">Regarder une pub</button>
+      <div class="msg" id="mMsg" aria-live="polite"></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:8px">Derniers gains</h3><div id="log" class="note">Aucun gain pour l’instant. Regardez votre première pub.</div></div>
+  </section>
+
+  <section id="t-pay" class="hide">
+    <div class="card">
+      <h3>Demander un retrait</h3>
+      <p class="note" id="minNote"></p>
+      <label>Moyen de paiement</label>
+      <div class="pay">
+        <label><input type="radio" name="op" value="Airtel Money" checked><div><img alt="" src="data:image/png;base64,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">Airtel Money</div></label>
+        <label><input type="radio" name="op" value="Moov Money"><div><img alt="" src="data:image/png;base64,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">Moov Money</div></label>
+      </div>
+      <label for="num">Numéro Airtel ou Moov</label><input id="num" type="tel" inputmode="tel">
+      <button class="btn" id="wd" type="button">Exécuter un retrait</button>
+      <div class="msg" id="wMsg" aria-live="polite"></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:8px">Historique</h3><div id="hist" class="note">Aucun retrait pour l’instant.</div></div>
+  </section>
+
+  <nav><div role="tablist">
+    <button role="tab" aria-selected="true" data-t="dash">Tableau de bord</button>
+    <button role="tab" aria-selected="false" data-t="market">Marché</button>
+    <button role="tab" aria-selected="false" data-t="pay">Retrait</button>
+  </div></nav>
+</main>
+
+<script>
+/* ---- RÉGLAGES : le gain par pub doit rester inférieur à ce que la régie paie réellement ---- */
+const CFG={REWARD_PER_AD:5,AD_SECONDS:15,DAILY_LIMIT:20,MIN_WITHDRAW:500,WHATSAPP:"24160284904"};
+const $=id=>document.getElementById(id);
+let db={users:{},session:null};
+try{db=JSON.parse(localStorage.getItem("chibuya")||"")||db}catch(e){}
+const save=()=>{try{localStorage.setItem("chibuya",JSON.stringify(db))}catch(e){}};
+const day=()=>new Date().toISOString().slice(0,10);
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let mode="signup";
+$("switch").onclick=()=>{mode=mode==="signup"?"login":"signup";$("signupFields").classList.toggle("hide",mode==="login");$("authTitle").textContent=mode==="signup"?"Créer un compte":"Se connecter";$("authBtn").textContent=mode==="signup"?"Créer mon compte":"Me connecter";$("switch").textContent=mode==="signup"?"J’ai déjà un compte":"Créer un compte";$("authMsg").textContent=""};
+$("google").onclick=()=>{$("authMsg").textContent="La connexion Google demande un serveur : elle sera ajoutée avec le backend."};
+$("authBtn").onclick=async()=>{
+  const p=$("pseudo").value.trim().toLowerCase(),w=$("pwd").value,m=$("authMsg");
+  if(p.length<3||w.length<6){m.textContent="Pseudo de 3 lettres minimum et mot de passe de 6 caractères minimum.";return}
+  if(mode==="signup"){
+    const e=$("email").value.trim(),n=$("wa").value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent="Entrez une adresse e-mail valide.";return}
+    if(n.replace(/\D/g,"").length<8){m.textContent="Le numéro WhatsApp est obligatoire.";return}
+    if(db.users[p]){m.textContent="Ce pseudo existe déjà.";return}
+    db.users[p]={pseudo:p,email:e,wa:n,pwd:await hash(w),bal:0,days:[],count:{},hist:[]};
+  }else{
+    const u=db.users[p];if(!u||u.pwd!==await hash(w)){m.textContent="Pseudo ou mot de passe incorrect.";return}
+  }
+  db.session=p;save();start();
+};
+$("eye").onclick=()=>{const p=$("pwd"),h=p.type==="password";p.type=h?"text":"password";$("eye").textContent=h?"Masquer le mot de passe":"Afficher le mot de passe"};
+$("logout").onclick=()=>{db.session=null;save();location.reload()};
+const U=()=>db.users[db.session];
+const cote=u=>Math.min(3,1+Math.floor(streak(u)/5)*0.5);
+function streak(u){let s=0,d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(u.days.includes(k)){s++;d.setDate(d.getDate()-1)}else if(s===0&&k===day()){d.setDate(d.getDate()-1)}else break}return s}
+function render(){
+  const u=U(),c=cote(u),st=streak(u);
+  $("bal").textContent=Math.floor(u.bal)+" F";$("hello").textContent="Bonjour "+u.pseudo;
+  $("cote").textContent=String(c).replace(".",",")+"×";$("today").textContent=(u.count[day()]||0)+" / "+CFG.DAILY_LIMIT;
+  $("streak").textContent=st;$("streakBar").style.width=((st%5)/5*100)+"%";
+  $("rate").textContent="Une pub = "+CFG.REWARD_PER_AD+" F × votre cote ("+String(c).replace(".",",")+"×) = "+(CFG.REWARD_PER_AD*c)+" F.";
+  $("minNote").textContent="Retrait minimum : "+CFG.MIN_WITHDRAW+" F. Votre demande est envoyée par WhatsApp et traitée à la main.";
+  $("total").textContent=Math.floor(u.total||0)+" F";
+  const left=CFG.DAILY_LIMIT-(u.count[day()]||0);$("dayLeft").textContent=left>0?"Il vous reste "+left+" pub"+(left>1?"s":"")+" aujourd’hui.":"Limite du jour atteinte. Revenez demain.";
+  $("log").innerHTML=(u.log||[]).length?u.log.slice(-8).reverse().map(l=>'<div class="row"><span>'+l.d+' · pub regardée</span><b>+'+l.g+' F</b></div>').join(""):"Aucun gain pour l’instant. Regardez votre première pub.";
+  $("hist").innerHTML=u.hist.length?u.hist.slice().reverse().map(h=>'<div class="row"><span>'+h.d+' · '+h.op+'</span><b>'+h.a+' F</b></div>').join(""):"Aucun retrait pour l’instant.";
+}
+function start(){$("auth").classList.add("hide");$("app").classList.remove("hide");render()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["dash","market","pay"].forEach(t=>$("t-"+t).classList.toggle("hide",t!==b.dataset.t));render();
+});
+let busy=false;
+$("watch").onclick=()=>{
+  const u=U();if(busy)return;
+  if((u.count[day()]||0)>=CFG.DAILY_LIMIT){$("mMsg").className="msg err";$("mMsg").textContent="Limite du jour atteinte. Revenez demain.";return}
+  busy=true;$("watch").disabled=true;$("mMsg").textContent="";let t=0;
+  const iv=setInterval(()=>{t++;$("prog").style.width=(t/CFG.AD_SECONDS*100)+"%";$("ad").innerHTML="Publicité en cours…<br>"+(CFG.AD_SECONDS-t)+" s";
+    if(t>=CFG.AD_SECONDS){clearInterval(iv);const g=CFG.REWARD_PER_AD*cote(u);u.bal+=g;u.total=(u.total||0)+g;(u.log=u.log||[]).push({d:day(),g});if(u.log.length>30)u.log.shift();u.count[day()]=(u.count[day()]||0)+1;if(!u.days.includes(day()))u.days.push(day());save();
+      busy=false;$("watch").disabled=false;$("prog").style.width="0";$("ad").innerHTML="Espace publicitaire<br>(branchez ici votre régie)";$("mMsg").className="msg ok";$("mMsg").textContent="+"+g+" F ajoutés à votre solde.";render()}
+  },1000);
+};
+$("wd").onclick=()=>{
+  const u=U(),m=$("wMsg"),num=$("num").value.trim(),op=document.querySelector("input[name=op]:checked").value;m.className="msg err";
+  if(u.bal<CFG.MIN_WITHDRAW){m.textContent="Il vous faut au moins "+CFG.MIN_WITHDRAW+" F pour retirer.";return}
+  if(num.replace(/\D/g,"").length<8){m.textContent="Entrez un numéro "+op+" valide.";return}
+  const a=Math.floor(u.bal);
+  const txt="Demande de retrait Chibuya Pay\nPseudo : "+u.pseudo+"\nMontant : "+a+" F\nMoyen de paiement : "+op+"\nNuméro : "+num;
+  u.hist.push({d:day(),op,a});u.bal=0;save();render();
+  m.className="msg ok";m.textContent="Demande prête : WhatsApp s’ouvre.";
+  window.open("https://wa.me/"+CFG.WHATSAPP+"?text="+encodeURIComponent(txt),"_blank");
+};
+if(db.session&&db.users[db.session])start();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
